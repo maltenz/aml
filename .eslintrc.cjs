@@ -86,6 +86,7 @@ module.exports = {
         printWidth: 120,
       },
     ],
+    '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     'import/extensions': [
       'error',
       'never',
