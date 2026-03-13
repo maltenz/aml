@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 
 import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
@@ -26,6 +26,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
+  const [expandedHorseId, setExpandedHorseId] = useState<string | null>(null);
 
   const pageSize = 10;
 
@@ -35,9 +36,7 @@ export default function Home() {
       setError(null);
       try {
         const response = await fetch(`${import.meta.env.VITE_API_URL}/Horse`);
-        if (!response.ok) {
-          throw new Error(`API request failed with status ${response.status}`);
-        }
+        if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
         const data: Horse[] = await response.json();
         setHorses(data);
         setCurrentPage(0);
@@ -47,29 +46,29 @@ export default function Home() {
         setLoading(false);
       }
     };
-
     fetchHorses();
   }, []);
 
-  const totalPages = Math.max(1, Math.ceil(horses.length / pageSize));
-  const hasHorses = horses.length > 0;
-  const startIndex = currentPage * pageSize;
-  const currentPageHorses = horses.slice(startIndex, startIndex + pageSize);
+  const totalPages = useMemo(() => Math.max(1, Math.ceil(horses.length / pageSize)), [horses.length]);
 
-  const handlePrev = () => {
-    setCurrentPage((page) => Math.max(0, page - 1));
-  };
+  const hasHorses = useMemo(() => horses.length > 0, [horses.length]);
 
-  const handleNext = () => {
-    setCurrentPage((page) => Math.min(totalPages - 1, page + 1));
-  };
+  const currentPageHorses = useMemo(() => {
+    const startIndex = currentPage * pageSize;
+
+    return horses.slice(startIndex, startIndex + pageSize);
+  }, [horses, currentPage]);
+
+  const handlePrev = useCallback(() => setCurrentPage((page) => Math.max(0, page - 1)), []);
+  const handleNext = useCallback(() => setCurrentPage((page) => Math.min(totalPages - 1, page + 1)), [totalPages]);
+  const toggleHorse = useCallback((id: string) => setExpandedHorseId((current) => (current === id ? null : id)), []);
 
   return (
     <main>
       <h1>Horses</h1>
       {loading && <p>Loading horses...</p>}
       {error && <p style={{ color: 'red' }}>Error: {error}</p>}
-      {!loading && !error && horses.length === 0 && <p>No horses yet.</p>}
+      {!loading && !error && !hasHorses && <p>No horses yet.</p>}
 
       {hasHorses && (
         <div style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -91,19 +90,51 @@ export default function Home() {
         <Table sx={{ minWidth: 650 }} size="small" aria-label="a dense table">
           <TableHead>
             <TableRow>
-              <TableCell>Name</TableCell>
+              <TableCell>Horse</TableCell>
             </TableRow>
           </TableHead>
 
           <TableBody>
             {currentPageHorses.length > 0 ? (
-              currentPageHorses.map((horse) => (
-                <TableRow key={horse.id} sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
-                  <TableCell component="th" scope="row">
-                    {horse.name}
-                  </TableCell>
-                </TableRow>
-              ))
+              currentPageHorses.flatMap((horse) => {
+                const isExpanded = expandedHorseId === horse.id;
+
+                return [
+                  <TableRow key={`${horse.id}-main`} sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
+                    <TableCell
+                      component="th"
+                      scope="row"
+                      sx={{ cursor: 'pointer', fontWeight: 600 }}
+                      onClick={() => toggleHorse(horse.id)}
+                    >
+                      {horse.name} {isExpanded ? '▾' : '▸'}
+                    </TableCell>
+                  </TableRow>,
+                  isExpanded && (
+                    <TableRow key={`${horse.id}-detail`}>
+                      <TableCell sx={{ paddingY: 0 }}>
+                        <Table size="small" aria-label="horse detail table" sx={{ width: '100%' }}>
+                          <TableHead>
+                            <TableRow>
+                              <TableCell>Favourite Food</TableCell>
+                              <TableCell>Height</TableCell>
+                              <TableCell>Weight</TableCell>
+                            </TableRow>
+                          </TableHead>
+
+                          <TableBody>
+                            <TableRow>
+                              <TableCell>{horse.profile.favouriteFood}</TableCell>
+                              <TableCell>{horse.profile.physical.height}</TableCell>
+                              <TableCell>{horse.profile.physical.weight}</TableCell>
+                            </TableRow>
+                          </TableBody>
+                        </Table>
+                      </TableCell>
+                    </TableRow>
+                  ),
+                ];
+              })
             ) : (
               <TableRow>
                 <TableCell component="th" scope="row">
