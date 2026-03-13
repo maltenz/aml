@@ -25,7 +25,8 @@ export default function Home() {
   const [horses, setHorses] = useState<Horse[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(0);
+  const [horsesPage, setHorsesPage] = useState(0);
+  const [poniesPage, setPoniesPage] = useState(0);
   const [expandedHorseId, setExpandedHorseId] = useState<string | null>(null);
 
   const pageSize = 10;
@@ -39,7 +40,8 @@ export default function Home() {
         if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
         const data: Horse[] = await response.json();
         setHorses(data);
-        setCurrentPage(0);
+        setHorsesPage(0);
+        setPoniesPage(0);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unknown error');
       } finally {
@@ -49,19 +51,37 @@ export default function Home() {
     fetchHorses();
   }, []);
 
-  const totalPages = useMemo(() => Math.max(1, Math.ceil(horses.length / pageSize)), [horses.length]);
+  const horseAnimals = useMemo(() => horses.filter((horse) => (horse.profile?.physical?.weight ?? 0) >= 400), [horses]);
+  const ponyAnimals = useMemo(() => horses.filter((horse) => (horse.profile?.physical?.weight ?? 0) < 400), [horses]);
+
+  const totalHorsePages = useMemo(() => Math.max(1, Math.ceil(horseAnimals.length / pageSize)), [horseAnimals.length]);
+  const totalPonyPages = useMemo(() => Math.max(1, Math.ceil(ponyAnimals.length / pageSize)), [ponyAnimals.length]);
+
+  const horsesOnPage = useMemo(() => {
+    const startIndex = horsesPage * pageSize;
+
+    return horseAnimals.slice(startIndex, startIndex + pageSize);
+  }, [horseAnimals, horsesPage]);
+
+  const poniesOnPage = useMemo(() => {
+    const startIndex = poniesPage * pageSize;
+
+    return ponyAnimals.slice(startIndex, startIndex + pageSize);
+  }, [ponyAnimals, poniesPage]);
 
   const hasHorses = useMemo(() => horses.length > 0, [horses.length]);
 
-  const currentPageHorses = useMemo(() => {
-    const startIndex = currentPage * pageSize;
-
-    return horses.slice(startIndex, startIndex + pageSize);
-  }, [horses, currentPage]);
-
-  const handlePrev = useCallback(() => setCurrentPage((page) => Math.max(0, page - 1)), []);
-  const handleNext = useCallback(() => setCurrentPage((page) => Math.min(totalPages - 1, page + 1)), [totalPages]);
-  const toggleHorse = useCallback((id: string) => setExpandedHorseId((current) => (current === id ? null : id)), []);
+  const handleHorsePrev = useCallback(() => setHorsesPage((page) => Math.max(0, page - 1)), []);
+  const handleHorseNext = useCallback(
+    () => setHorsesPage((page) => Math.min(totalHorsePages - 1, page + 1)),
+    [totalHorsePages],
+  );
+  const handlePonyPrev = useCallback(() => setPoniesPage((page) => Math.max(0, page - 1)), []);
+  const handlePonyNext = useCallback(
+    () => setPoniesPage((page) => Math.min(totalPonyPages - 1, page + 1)),
+    [totalPonyPages],
+  );
+  const toggle = useCallback((id: string) => setExpandedHorseId((current) => (current === id ? null : id)), []);
 
   return (
     <main>
@@ -70,81 +90,151 @@ export default function Home() {
       {error && <p style={{ color: 'red' }}>Error: {error}</p>}
       {!loading && !error && !hasHorses && <p>No horses yet.</p>}
 
-      {hasHorses && (
-        <div style={{ marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Button variant="contained" onClick={handlePrev} disabled={currentPage === 0}>
-            Prev
-          </Button>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+        <TableContainer component={Paper} sx={{ width: '100%', maxWidth: 700 }}>
+          <div style={{ margin: 12, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <h2 style={{ margin: 0 }}>Horses (400kg or more)</h2>
 
-          <span>
-            Page {currentPage + 1} of {totalPages} ({pageSize} per page)
-          </span>
+            <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Button variant="contained" onClick={handleHorsePrev} disabled={horsesPage === 0}>
+                Prev
+              </Button>
 
-          <Button variant="contained" onClick={handleNext} disabled={currentPage >= totalPages - 1}>
-            Next
-          </Button>
-        </div>
-      )}
+              <span>
+                Page {horsesPage + 1} of {totalHorsePages} ({pageSize} per page)
+              </span>
 
-      <TableContainer component={Paper}>
-        <Table sx={{ minWidth: 650 }} size="small" aria-label="a dense table">
-          <TableHead>
-            <TableRow>
-              <TableCell>Horse</TableCell>
-            </TableRow>
-          </TableHead>
+              <Button variant="contained" onClick={handleHorseNext} disabled={horsesPage >= totalHorsePages - 1}>
+                Next
+              </Button>
+            </div>
+          </div>
 
-          <TableBody>
-            {currentPageHorses.length > 0 ? (
-              currentPageHorses.flatMap((horse) => {
-                const isExpanded = expandedHorseId === horse.id;
+          <Table sx={{ minWidth: 650 }} size="small" aria-label="horses table">
+            <TableBody>
+              {horsesOnPage.length > 0 ? (
+                horsesOnPage.flatMap((horse) => {
+                  const isExpanded = expandedHorseId === horse.id;
 
-                return [
-                  <TableRow key={`${horse.id}-main`} sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
-                    <TableCell
-                      component="th"
-                      scope="row"
-                      sx={{ cursor: 'pointer', fontWeight: 600 }}
-                      onClick={() => toggleHorse(horse.id)}
-                    >
-                      {horse.name} {isExpanded ? '▾' : '▸'}
-                    </TableCell>
-                  </TableRow>,
-                  isExpanded && (
-                    <TableRow key={`${horse.id}-detail`}>
-                      <TableCell sx={{ paddingY: 0 }}>
-                        <Table size="small" aria-label="horse detail table" sx={{ width: '100%' }}>
-                          <TableHead>
-                            <TableRow>
-                              <TableCell>Favourite Food</TableCell>
-                              <TableCell>Height</TableCell>
-                              <TableCell>Weight</TableCell>
-                            </TableRow>
-                          </TableHead>
-
-                          <TableBody>
-                            <TableRow>
-                              <TableCell>{horse.profile.favouriteFood ?? '-'}</TableCell>
-                              <TableCell>{horse?.profile?.physical?.height ?? '-'}</TableCell>
-                              <TableCell>{horse?.profile?.physical?.weight ?? '-'}</TableCell>
-                            </TableRow>
-                          </TableBody>
-                        </Table>
+                  return [
+                    <TableRow key={`${horse.id}-main`}>
+                      <TableCell
+                        component="th"
+                        scope="row"
+                        sx={{ cursor: 'pointer', fontWeight: 600 }}
+                        onClick={() => toggle(horse.id)}
+                      >
+                        {horse.name ?? '-'} {isExpanded ? '▾' : '▸'}
                       </TableCell>
-                    </TableRow>
-                  ),
-                ];
-              })
-            ) : (
-              <TableRow>
-                <TableCell component="th" scope="row">
-                  No horse selected.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
+                    </TableRow>,
+                    isExpanded && (
+                      <TableRow key={`${horse.id}-detail`}>
+                        <TableCell sx={{ paddingY: 0 }}>
+                          <Table size="small" aria-label="horse detail table" sx={{ width: '100%' }}>
+                            <TableHead>
+                              <TableRow>
+                                <TableCell>Favourite Food</TableCell>
+                                <TableCell>Height</TableCell>
+                                <TableCell>Weight</TableCell>
+                              </TableRow>
+                            </TableHead>
+
+                            <TableBody>
+                              <TableRow>
+                                <TableCell>{horse.profile?.favouriteFood ?? '-'}</TableCell>
+                                <TableCell>{horse.profile?.physical?.height ?? '-'}</TableCell>
+                                <TableCell>{horse.profile?.physical?.weight ?? '-'}</TableCell>
+                              </TableRow>
+                            </TableBody>
+                          </Table>
+                        </TableCell>
+                      </TableRow>
+                    ),
+                  ];
+                })
+              ) : (
+                <TableRow>
+                  <TableCell component="th" scope="row">
+                    No horses on this page.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+
+        <TableContainer component={Paper} sx={{ width: '100%', maxWidth: 700 }}>
+          <div style={{ margin: 12, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <h2 style={{ margin: 0 }}>Ponies (less than 400kg)</h2>
+
+            <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Button variant="contained" onClick={handlePonyPrev} disabled={poniesPage === 0}>
+                Prev
+              </Button>
+
+              <span>
+                Page {poniesPage + 1} of {totalPonyPages} ({pageSize} per page)
+              </span>
+
+              <Button variant="contained" onClick={handlePonyNext} disabled={poniesPage >= totalPonyPages - 1}>
+                Next
+              </Button>
+            </div>
+          </div>
+
+          <Table sx={{ minWidth: 650 }} size="small" aria-label="ponies table">
+            <TableBody>
+              {poniesOnPage.length > 0 ? (
+                poniesOnPage.flatMap((horse) => {
+                  const isExpanded = expandedHorseId === horse.id;
+
+                  return [
+                    <TableRow key={`${horse.id}-main`}>
+                      <TableCell
+                        component="th"
+                        scope="row"
+                        sx={{ cursor: 'pointer', fontWeight: 600 }}
+                        onClick={() => toggle(horse.id)}
+                      >
+                        {horse.name ?? '-'} {isExpanded ? '▾' : '▸'}
+                      </TableCell>
+                    </TableRow>,
+                    isExpanded && (
+                      <TableRow key={`${horse.id}-detail`}>
+                        <TableCell sx={{ paddingY: 0 }}>
+                          <Table size="small" aria-label="pony detail table" sx={{ width: '100%' }}>
+                            <TableHead>
+                              <TableRow>
+                                <TableCell>Favourite Food</TableCell>
+                                <TableCell>Height</TableCell>
+                                <TableCell>Weight</TableCell>
+                              </TableRow>
+                            </TableHead>
+
+                            <TableBody>
+                              <TableRow>
+                                <TableCell>{horse.profile?.favouriteFood ?? '-'}</TableCell>
+                                <TableCell>{horse.profile?.physical?.height ?? '-'}</TableCell>
+                                <TableCell>{horse.profile?.physical?.weight ?? '-'}</TableCell>
+                              </TableRow>
+                            </TableBody>
+                          </Table>
+                        </TableCell>
+                      </TableRow>
+                    ),
+                  ];
+                })
+              ) : (
+                <TableRow>
+                  <TableCell component="th" scope="row">
+                    No ponies on this page.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </div>
     </main>
   );
 }
