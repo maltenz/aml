@@ -1,10 +1,6 @@
 import { useState } from 'react';
 
 import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
 import Paper from '@mui/material/Paper';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -12,9 +8,9 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
-import TextField from '@mui/material/TextField';
 
 import type { Horse } from '../types';
+import AnimalTableEdit from './AnimalTableEdit';
 
 type TableType = 'horse' | 'pony';
 
@@ -49,38 +45,12 @@ export default function AnimalTable({
   onSave,
 }: AnimalTableProps) {
   const [editingHorse, setEditingHorse] = useState<Horse | null>(null);
-  const [draft, setDraft] = useState({ name: '', favouriteFood: '', height: '', weight: '' });
 
   const handleOpenEdit = (horse: Horse) => {
     setEditingHorse(horse);
-    setDraft({
-      name: horse.name ?? '',
-      favouriteFood: horse.profile?.favouriteFood ?? '',
-      height: String(horse.profile?.physical?.height ?? ''),
-      weight: String(horse.profile?.physical?.weight ?? ''),
-    });
   };
 
   const closeEdit = () => setEditingHorse(null);
-
-  const handleSave = () => {
-    if (!editingHorse) return;
-    const updated: Horse = {
-      ...editingHorse,
-      name: draft.name,
-      profile: {
-        ...editingHorse.profile,
-        favouriteFood: draft.favouriteFood,
-        physical: {
-          ...editingHorse.profile?.physical,
-          height: Number(draft.height) || undefined,
-          weight: Number(draft.weight) || undefined,
-        },
-      },
-    };
-    onSave?.(updated);
-    closeEdit();
-  };
 
   return (
     <>
@@ -162,51 +132,7 @@ export default function AnimalTable({
         </Table>
       </TableContainer>
 
-      <Dialog open={Boolean(editingHorse)} onClose={closeEdit} fullWidth>
-        <DialogTitle>Edit {editingHorse?.name ?? ' Animal'}</DialogTitle>
-
-        <DialogContent>
-          <TextField
-            fullWidth
-            margin="dense"
-            label="Name"
-            value={draft.name}
-            onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
-          />
-
-          <TextField
-            fullWidth
-            margin="dense"
-            label="Favourite Food"
-            value={draft.favouriteFood}
-            onChange={(event) => setDraft((prev) => ({ ...prev, favouriteFood: event.target.value }))}
-          />
-
-          <TextField
-            fullWidth
-            margin="dense"
-            label="Height"
-            value={draft.height}
-            onChange={(event) => setDraft((prev) => ({ ...prev, height: event.target.value }))}
-          />
-
-          <TextField
-            fullWidth
-            margin="dense"
-            label="Weight"
-            value={draft.weight}
-            onChange={(event) => setDraft((prev) => ({ ...prev, weight: event.target.value }))}
-          />
-        </DialogContent>
-
-        <DialogActions>
-          <Button onClick={closeEdit}>Cancel</Button>
-
-          <Button onClick={handleSave} variant="contained">
-            Save
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <AnimalTableEdit editingHorse={editingHorse} onClose={closeEdit} onSave={onSave} />
     </>
   );
 }
