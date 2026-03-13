@@ -58,12 +58,35 @@ export default function Home() {
     () => setHorsesPage((page) => Math.min(totalHorsePages - 1, page + 1)),
     [totalHorsePages],
   );
+
   const handlePonyPrev = useCallback(() => setPoniesPage((page) => Math.max(0, page - 1)), []);
   const handlePonyNext = useCallback(
     () => setPoniesPage((page) => Math.min(totalPonyPages - 1, page + 1)),
     [totalPonyPages],
   );
+
   const toggle = useCallback((id: string) => setExpandedHorseId((current) => (current === id ? null : id)), []);
+
+  const handleSave = useCallback(async (updatedHorse: Horse) => {
+    try {
+      setLoading(true);
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/Horse/${updatedHorse.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedHorse),
+      });
+      if (!response.ok) {
+        throw new Error(`Save failed: ${response.status}`);
+      }
+      const saved: Horse = await response.json();
+      setHorses((prev) => prev.map((horse) => (horse.id === saved.id ? saved : horse)));
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown save error');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   return (
     <main>
@@ -83,6 +106,7 @@ export default function Home() {
           onPrev={handleHorsePrev}
           onNext={handleHorseNext}
           onToggle={toggle}
+          onSave={handleSave}
         />
 
         <AnimalTable
@@ -95,6 +119,7 @@ export default function Home() {
           onPrev={handlePonyPrev}
           onNext={handlePonyNext}
           onToggle={toggle}
+          onSave={handleSave}
         />
       </div>
     </main>
