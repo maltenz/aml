@@ -13,10 +13,10 @@ export type Horse = {
   id: string;
   name: string;
   profile: {
-    favouriteFood: string;
-    physical: {
-      height: number;
-      weight: number;
+    favouriteFood?: string;
+    physical?: {
+      height?: number;
+      weight?: number;
     };
   };
 };
@@ -124,9 +124,9 @@ export default function Home() {
 
                           <TableBody>
                             <TableRow>
-                              <TableCell>{horse.profile.favouriteFood}</TableCell>
-                              <TableCell>{horse.profile.physical.height}</TableCell>
-                              <TableCell>{horse.profile.physical.weight}</TableCell>
+                              <TableCell>{horse.profile.favouriteFood ?? '-'}</TableCell>
+                              <TableCell>{horse?.profile?.physical?.height ?? '-'}</TableCell>
+                              <TableCell>{horse?.profile?.physical?.weight ?? '-'}</TableCell>
                             </TableRow>
                           </TableBody>
                         </Table>
