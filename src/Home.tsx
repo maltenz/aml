@@ -1,5 +1,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 
+import Typography from '@mui/material/Typography';
+
 import AnimalAdd from './components/AnimalAdd';
 import AnimalCompared from './components/AnimalCompared';
 import AnimalTable from './components/AnimalTable';
@@ -143,12 +145,23 @@ export default function Home() {
 
   return (
     <main>
-      <h1>Horses</h1>
-      {loading && <p>Loading horses...</p>}
+      <Typography variant="h3" component="h1" gutterBottom sx={{ textAlign: 'center', margin: 5 }}>
+        Horses
+      </Typography>
+
+      {loading && <Typography>Loading horses...</Typography>}
       {error && <p style={{ color: 'red' }}>Error: {error}</p>}
       {!loading && !error && !hasHorses && <p>No horses yet.</p>}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 32,
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
         <AnimalTable
           type="horse"
           animals={horsesOnPage}

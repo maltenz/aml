@@ -8,6 +8,7 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
+import Typography from '@mui/material/Typography';
 
 import type { Horse } from '../types';
 import AnimalTableEdit from './AnimalTableEdit';
@@ -60,16 +61,18 @@ export default function AnimalTable({
     <>
       <TableContainer component={Paper} sx={{ width: '100%', maxWidth: 700 }}>
         <div style={{ margin: 12, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <h2 style={{ margin: 0 }}>{headingMap[type]}</h2>
+          <Typography variant="h6" component="h2" sx={{ margin: 0 }}>
+            {headingMap[type]}
+          </Typography>
 
           <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
             <Button variant="contained" onClick={onPrev} disabled={page === 0}>
               Prev
             </Button>
 
-            <span>
+            <Typography variant="body2" sx={{ alignSelf: 'center' }}>
               Page {page + 1} of {totalPages} ({pageSize} per page)
-            </span>
+            </Typography>
 
             <Button variant="contained" onClick={onNext} disabled={page >= totalPages - 1}>
               Next

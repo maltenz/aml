@@ -5,6 +5,7 @@ import TableCell from '@mui/material/TableCell';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
+import Typography from '@mui/material/Typography';
 
 import type { Horse } from '../types';
 
@@ -23,32 +24,34 @@ export default function AnimalCompared({ horses, comparedHorseIds }: AnimalCompa
   }
 
   return (
-    <Paper sx={{ width: '100%', maxWidth: 720, padding: 2, marginTop: 2 }}>
-      <h2 style={{ marginTop: 0 }}>Compared Horses ({comparedHorses.length}/2)</h2>
+    <TableContainer component={Paper} sx={{ width: '100%', maxWidth: 700, marginTop: 2 }}>
+      <div style={{ margin: 12, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <Typography variant="h6" component="h2" sx={{ margin: 0 }}>
+          Compared Horses ({comparedHorses.length}/2)
+        </Typography>
+      </div>
 
-      <TableContainer>
-        <Table size="small" aria-label="compared horses table">
-          <TableHead>
-            <TableRow>
-              <TableCell>Name</TableCell>
-              <TableCell>Favourite Food</TableCell>
-              <TableCell>Height</TableCell>
-              <TableCell>Weight</TableCell>
+      <Table size="small" aria-label="compared horses table" sx={{ minWidth: 650 }}>
+        <TableHead>
+          <TableRow>
+            <TableCell>Name</TableCell>
+            <TableCell>Favourite Food</TableCell>
+            <TableCell>Height</TableCell>
+            <TableCell>Weight</TableCell>
+          </TableRow>
+        </TableHead>
+
+        <TableBody>
+          {comparedHorses.map((horse) => (
+            <TableRow key={horse.id}>
+              <TableCell>{horse.name ?? 'Unnamed'}</TableCell>
+              <TableCell>{horse.profile?.favouriteFood ?? '-'}</TableCell>
+              <TableCell>{horse.profile?.physical?.height ?? '-'}</TableCell>
+              <TableCell>{horse.profile?.physical?.weight ?? '-'}</TableCell>
             </TableRow>
-          </TableHead>
-
-          <TableBody>
-            {comparedHorses.map((horse) => (
-              <TableRow key={horse.id}>
-                <TableCell>{horse.name ?? 'Unnamed'}</TableCell>
-                <TableCell>{horse.profile?.favouriteFood ?? '-'}</TableCell>
-                <TableCell>{horse.profile?.physical?.height ?? '-'}</TableCell>
-                <TableCell>{horse.profile?.physical?.weight ?? '-'}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-    </Paper>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
   );
 }
