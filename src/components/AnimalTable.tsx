@@ -25,6 +25,8 @@ type AnimalTableProps = {
   onNext: () => void;
   onToggle: (horseId: string) => void;
   onSave?: (horse: Horse) => void;
+  onCompare?: (horse: Horse) => void;
+  comparedIds?: string[];
 };
 
 const headingMap: Record<TableType, string> = {
@@ -43,6 +45,8 @@ export default function AnimalTable({
   onNext,
   onToggle,
   onSave,
+  onCompare,
+  comparedIds = [],
 }: AnimalTableProps) {
   const [editingHorse, setEditingHorse] = useState<Horse | null>(null);
 
@@ -94,11 +98,20 @@ export default function AnimalTable({
                       <Button variant="outlined" size="small" onClick={() => handleOpenEdit(horse)}>
                         Edit
                       </Button>
+
+                      <Button
+                        variant={onCompare && comparedIds?.includes(horse.id) ? 'contained' : 'outlined'}
+                        size="small"
+                        sx={{ marginLeft: 1 }}
+                        onClick={() => onCompare?.(horse)}
+                      >
+                        Compare
+                      </Button>
                     </TableCell>
                   </TableRow>,
                   isExpanded && (
                     <TableRow key={`${horse.id}-detail`}>
-                      <TableCell sx={{ paddingY: 0 }} colSpan={2}>
+                      <TableCell sx={{ paddingY: 0 }} colSpan={3}>
                         <Table size="small" aria-label={`${type} detail table`} sx={{ width: '100%' }}>
                           <TableHead>
                             <TableRow>

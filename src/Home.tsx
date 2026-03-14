@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 
 import AnimalAdd from './components/AnimalAdd';
+import AnimalCompared from './components/AnimalCompared';
 import AnimalTable from './components/AnimalTable';
 import type { Horse } from './types';
 
@@ -66,7 +67,21 @@ export default function Home() {
     [totalPonyPages],
   );
 
+  const [comparedHorseIds, setComparedHorseIds] = useState<string[]>([]);
+
   const toggle = useCallback((id: string) => setExpandedHorseId((current) => (current === id ? null : id)), []);
+
+  const handleCompare = useCallback((horse: Horse) => {
+    setComparedHorseIds((prev) => {
+      if (prev.includes(horse.id)) {
+        return prev.filter((id) => id !== horse.id);
+      }
+      if (prev.length < 2) {
+        return [...prev, horse.id];
+      }
+      return [prev[1], horse.id];
+    });
+  }, []);
 
   const handleEdit = useCallback(async (updatedHorse: Horse) => {
     try {
@@ -145,6 +160,8 @@ export default function Home() {
           onNext={handleHorseNext}
           onToggle={toggle}
           onSave={handleEdit}
+          onCompare={handleCompare}
+          comparedIds={comparedHorseIds}
         />
 
         <AnimalTable
@@ -158,8 +175,11 @@ export default function Home() {
           onNext={handlePonyNext}
           onToggle={toggle}
           onSave={handleEdit}
+          onCompare={handleCompare}
+          comparedIds={comparedHorseIds}
         />
 
+        <AnimalCompared horses={horses} comparedHorseIds={comparedHorseIds} />
         <AnimalAdd onCreate={handleCreate} />
       </div>
     </main>
