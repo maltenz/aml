@@ -49,7 +49,6 @@ export default function AnimalAdd({ onCreate }: AnimalAddProps) {
             <Form style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 12 }}>
               <TextField
                 fullWidth
-                variant="standard"
                 label="Name"
                 name="name"
                 value={values.name}
@@ -60,7 +59,6 @@ export default function AnimalAdd({ onCreate }: AnimalAddProps) {
 
               <TextField
                 fullWidth
-                variant="standard"
                 label="Favourite Food"
                 name="favouriteFood"
                 value={values.favouriteFood}
@@ -71,7 +69,6 @@ export default function AnimalAdd({ onCreate }: AnimalAddProps) {
 
               <TextField
                 fullWidth
-                variant="standard"
                 label="Height"
                 name="height"
                 value={values.height}
@@ -82,7 +79,6 @@ export default function AnimalAdd({ onCreate }: AnimalAddProps) {
 
               <TextField
                 fullWidth
-                variant="standard"
                 label="Weight"
                 name="weight"
                 value={values.weight}
