@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 
+import AnimalAdd from './components/AnimalAdd';
 import AnimalTable from './components/AnimalTable';
 import type { Horse } from './types';
 
@@ -67,7 +68,7 @@ export default function Home() {
 
   const toggle = useCallback((id: string) => setExpandedHorseId((current) => (current === id ? null : id)), []);
 
-  const handleSave = useCallback(async (updatedHorse: Horse) => {
+  const handleEdit = useCallback(async (updatedHorse: Horse) => {
     try {
       setLoading(true);
       const response = await fetch(`${import.meta.env.VITE_API_URL}/Horse/${updatedHorse.id}`, {
@@ -78,11 +79,48 @@ export default function Home() {
       if (!response.ok) {
         throw new Error(`Save failed: ${response.status}`);
       }
-      const saved: Horse = await response.json();
-      setHorses((prev) => prev.map((horse) => (horse.id === saved.id ? saved : horse)));
+      let saved: Horse = updatedHorse;
+      const contentType = response.headers.get('Content-Type') ?? '';
+      if (contentType.includes('application/json')) {
+        const parsed = await response.json();
+        if (parsed && typeof parsed === 'object') {
+          saved = parsed as Horse;
+        }
+      }
+      setHorses((prev) => prev.map((horse) => (horse.id === updatedHorse.id ? saved : horse)));
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown save error');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const handleCreate = useCallback(async (newHorse: Horse) => {
+    try {
+      setLoading(true);
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/Horse`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newHorse),
+      });
+      if (!response.ok) {
+        throw new Error(`Create failed: ${response.status}`);
+      }
+      let created: Horse = newHorse;
+      const contentType = response.headers.get('Content-Type') ?? '';
+      if (contentType.includes('application/json')) {
+        const parsed = await response.json();
+        if (parsed && typeof parsed === 'object') {
+          created = parsed as Horse;
+        }
+      }
+      setHorses((prev) => [created, ...prev]);
+      setError(null);
+      setHorsesPage(0);
+      setPoniesPage(0);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown create error');
     } finally {
       setLoading(false);
     }
@@ -95,7 +133,7 @@ export default function Home() {
       {error && <p style={{ color: 'red' }}>Error: {error}</p>}
       {!loading && !error && !hasHorses && <p>No horses yet.</p>}
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <AnimalTable
           type="horse"
           animals={horsesOnPage}
@@ -106,7 +144,7 @@ export default function Home() {
           onPrev={handleHorsePrev}
           onNext={handleHorseNext}
           onToggle={toggle}
-          onSave={handleSave}
+          onSave={handleEdit}
         />
 
         <AnimalTable
@@ -119,8 +157,10 @@ export default function Home() {
           onPrev={handlePonyPrev}
           onNext={handlePonyNext}
           onToggle={toggle}
-          onSave={handleSave}
+          onSave={handleEdit}
         />
+
+        <AnimalAdd onCreate={handleCreate} />
       </div>
     </main>
   );
