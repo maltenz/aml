@@ -34,10 +34,21 @@ export default function AnimalCompared({ horses, comparedHorseIds }: AnimalCompa
       <Table size="small" aria-label="compared horses table" sx={{ minWidth: 650 }}>
         <TableHead>
           <TableRow>
-            <TableCell>Name</TableCell>
-            <TableCell>Favourite Food</TableCell>
-            <TableCell>Height</TableCell>
-            <TableCell>Weight</TableCell>
+            <TableCell>
+              <strong>Name</strong>
+            </TableCell>
+
+            <TableCell>
+              <strong>Favourite Food</strong>
+            </TableCell>
+
+            <TableCell>
+              <strong>Height</strong>
+            </TableCell>
+
+            <TableCell>
+              <strong>Weight</strong>
+            </TableCell>
           </TableRow>
         </TableHead>
 

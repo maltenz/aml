@@ -118,9 +118,17 @@ export default function AnimalTable({
                         <Table size="small" aria-label={`${type} detail table`} sx={{ width: '100%' }}>
                           <TableHead>
                             <TableRow>
-                              <TableCell>Favourite Food</TableCell>
-                              <TableCell>Height</TableCell>
-                              <TableCell>Weight</TableCell>
+                              <TableCell>
+                                <strong>Favourite Food</strong>
+                              </TableCell>
+
+                              <TableCell>
+                                <strong>Height</strong>
+                              </TableCell>
+
+                              <TableCell>
+                                <strong>Weight</strong>
+                              </TableCell>
                             </TableRow>
                           </TableHead>
 

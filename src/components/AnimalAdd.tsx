@@ -16,7 +16,7 @@ export default function AnimalAdd({ onCreate }: AnimalAddProps) {
   return (
     <Paper style={{ width: '100%', maxWidth: 700, marginBottom: 16 }}>
       <Box p={2}>
-        <Typography variant="h6" component="h2" sx={{ marginTop: 0 }}>
+        <Typography variant="h6" component="h2" sx={{ mb: 4 }}>
           Add a Horse
         </Typography>
 
