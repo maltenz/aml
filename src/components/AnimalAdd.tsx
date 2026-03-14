@@ -93,7 +93,7 @@ export default function AnimalAdd({ onCreate }: AnimalAddProps) {
 
               <div style={{ textAlign: 'right' }}>
                 <Button type="submit" variant="contained" disabled={isSubmitting}>
-                  Create Horse
+                  Add Horse
                 </Button>
               </div>
             </Form>
